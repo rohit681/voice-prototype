@@ -1,6 +1,6 @@
 {
   "lang": "en-IN",
-  "default": "kokoro_heart",
+  "default": "chatterbox_sunny",
   "options": [
     { "id": "chatterbox_sunny", "label": "Sunny – playful", "engine": "chatterbox", "exaggeration": 0.8, "cfg_weight": 0.35 },
     { "id": "chatterbox_calm", "label": "Sunny – calm", "engine": "chatterbox", "exaggeration": 0.45, "cfg_weight": 0.5 },
