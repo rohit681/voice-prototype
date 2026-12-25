@@ -199,17 +199,32 @@ function concat(parts) {
   return out;
 }
 
+/**
+ * The real (unpacked) size of the models, from models/manifest.json. Content-Length cannot be used: servers
+ * such as GitHub Pages gzip these files, so it gives the compressed size while the body arrives unpacked.
+ * Returns 0 (progress shown without a total) when the manifest is unavailable.
+ */
+async function modelBytes() {
+  try {
+    const response = await fetch(`${MODELS_URL}manifest.json`);
+    if (!response.ok) return 0;
+    const sizes = await response.json();
+    return MODEL_FILES.reduce((sum, name) => sum + (Number(sizes[name]) || 0), 0);
+  } catch {
+    return 0;
+  }
+}
+
 async function downloadModels(onProgress) {
-  const responses = await Promise.all(MODEL_FILES.map(async name => {
+  const [total, ...responses] = await Promise.all([modelBytes(), ...MODEL_FILES.map(async name => {
     const response = await fetch(MODELS_URL + name);
     if (!response.ok) throw new Error(`${name} did not load (HTTP ${response.status})`);
     return response;
-  }));
-  const total = responses.reduce((sum, response) => sum + (Number(response.headers.get('Content-Length')) || 0), 0);
+  })]);
   let loaded = 0, reported = 0;
   const onBytes = count => {
     loaded += count;
-    if (loaded - reported >= PROGRESS_STEP || loaded === total) { reported = loaded; onProgress({ loaded, total }); }
+    if (loaded - reported >= PROGRESS_STEP || loaded === total) { reported = loaded; onProgress({ loaded, total: Math.max(total, loaded) }); }
   };
   return Promise.all(responses.map(response => readAll(response, onBytes)));
 }

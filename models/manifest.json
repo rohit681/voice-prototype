@@ -1,0 +1,6 @@
+{
+  "silero_vad.onnx": 643854,
+  "encoder_model.ort": 13281600,
+  "decoder_model_merged.ort": 30412256,
+  "tokens.txt": 549350
+}
