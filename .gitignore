@@ -1,0 +1,7 @@
+# Voice-generation environments and their model downloads (GBs); see README "Voices"
+.voices/
+# Files replaced during the rewrite, kept locally only
+_obsolete/
+__pycache__/
+node_modules/
+.DS_Store

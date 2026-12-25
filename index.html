@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Learning buddy voice prototype</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1222);--ink:light-dark(#14172b,#eef0fb);--soft:light-dark(#565b78,#a9aecb);--panel:light-dark(#eef1ff,#1a1f38);--blue:#1f43e0;--link:light-dark(#1f43e0,#9db0ff);--line:light-dark(#cfd6f5,#333a5e);--bad:light-dark(#b3261e,#ff9a92)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--blue);color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center}
+h1{font-size:20px;margin:0;flex:1 1 200px}h2{font-size:17px;margin:0 0 10px}h3{font-size:14px;color:var(--soft);font-weight:600;margin:0 0 6px;width:100%}
+nav{display:flex;gap:6px}nav button{background:none;color:#fff;border:1px solid transparent;border-radius:8px;min-height:44px;padding:0 14px;font:inherit;cursor:pointer}
+nav button[aria-selected=true]{background:#fff;color:var(--blue);font-weight:600}
+main{max-width:1080px;margin:auto;padding:20px}
+#talk{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px}
+[hidden]{display:none!important}
+#chat{height:min(46vh,430px);overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:2px}
+#chat p{margin:0;padding:10px 14px;border-radius:14px;max-width:85%;overflow-wrap:anywhere}
+#chat .bot{background:var(--panel);align-self:flex-start;border-bottom-left-radius:4px}#chat .me{background:var(--blue);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+#chat .note{align-self:center;color:var(--soft);font-size:13px;padding:2px 8px}
+#micRow{display:flex;align-items:center;gap:16px;margin:18px 0}
+#mic{flex:none;width:84px;height:84px;border-radius:50%;border:0;background:var(--blue);color:#fff;cursor:pointer;display:grid;place-items:center}
+#mic svg{width:36px;height:36px}#mic:disabled{opacity:.45;cursor:default}
+#mic.on{outline:3px solid var(--link);outline-offset:4px}#mic.speech{box-shadow:0 0 0 14px color-mix(in srgb,var(--blue) 25%,transparent)}
+#status{font-weight:600;font-size:18px}#hint{color:var(--soft);font-size:14px}
+#options{display:grid;gap:14px}#options div{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--link);font:inherit;cursor:pointer}
+.btn:hover{background:var(--panel)}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+form{display:flex;gap:8px;margin-top:14px}input[type=text]{flex:1;min-height:44px;font:inherit;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+aside{background:var(--panel);border-radius:14px;padding:18px;align-self:start}
+dl{margin:0;display:grid;gap:12px}dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+aside p{font-size:14px;color:var(--soft);margin:16px 0 0}
+#voiceBar{grid-column:1/-1;background:var(--panel);border-radius:14px;padding:14px 16px}
+.barHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 16px}.barHead h2{margin:0}
+label.check{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}input[type=checkbox]{width:20px;height:20px}
+#voices{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.voice{min-height:48px;padding:4px 16px;border-radius:24px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;text-align:left;line-height:1.2}
+.voice small{display:block;color:var(--soft);font-size:12px}.voice[aria-checked=true]{border-color:var(--blue);background:var(--blue);color:#fff}.voice[aria-checked=true] small{color:#dfe5ff}
+.voice:disabled{opacity:.5;cursor:default}.hint{margin:6px 0 0;font-size:13px;color:var(--soft)}
+dialog{border:0;border-radius:16px;padding:22px;max-width:min(360px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.5)}dialog form{display:grid;gap:12px;margin:0}dialog p{margin:0;font-size:20px;font-weight:600}
+dialog .row{display:flex;gap:8px;justify-content:flex-end}
+#tests p{max-width:68ch}table{border-collapse:collapse;width:100%;margin-top:16px}th,td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}th{font-size:14px;color:var(--soft)}
+td.bad{color:var(--bad);font-weight:600}#summary{font-weight:600}
+@media(max-width:760px){#talk{grid-template-columns:minmax(0,1fr)}#chat{height:38vh}table{font-size:13px}}
+</style></head><body>
+<header><h1>Learning buddy voice prototype</h1><nav role="tablist"><button role="tab" id="tabTalk" aria-selected="true">Talk</button><button role="tab" id="tabTests" aria-selected="false">Test recordings</button></nav></header>
+<main>
+<section id="talk">
+  <div id="voiceBar">
+    <div class="barHead"><h2 id="voiceTitle">Choose the buddy's voice</h2>
+      <label class="check"><input type="checkbox" id="sounds"> Fun sounds</label></div>
+    <div id="voices" role="radiogroup" aria-labelledby="voiceTitle"></div>
+    <p class="hint">Tap a voice to hear it.</p>
+  </div>
+  <div>
+    <div id="chat" aria-live="polite"></div>
+    <div id="micRow"><button id="mic" disabled aria-label="Start listening"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <div><div id="status">Loading</div><div id="hint">This happens once.</div></div></div>
+    <div id="options"></div>
+    <form id="typed"><input type="text" id="text" placeholder="Or type a message" aria-label="Type a message" autocomplete="off"><button class="btn">Send</button></form>
+  </div>
+  <aside><h2>Last request</h2><dl>
+    <div><dt>Heard</dt><dd id="detail-heard">Nothing yet</dd></div><div><dt>Matched intent</dt><dd id="detail-intent">–</dd></div>
+    <div><dt>App action</dt><dd id="detail-action">–</dd></div>
+    <div><dt>Speech to text took</dt><dd id="detail-stt">–</dd></div><div><dt>Speech length</dt><dd id="detail-length">–</dd></div><div><dt>Model load time</dt><dd id="detail-load">–</dd></div></dl>
+    <p>Speech is processed on this device. Child details are sample data.</p></aside>
+</section>
+<section id="tests" hidden>
+  <h2>Test with real recordings</h2>
+  <p>Choose audio files to see what the model hears and which intent matches. To score them, start each file name with the expected intent and two underscores, such as <b>play_game__aarav1.wav</b>. Use <b>none__</b> for speech that should not match.</p>
+  <input type="file" id="files" accept="audio/*" multiple hidden><button class="btn" id="pick" disabled>Choose recordings</button> <button class="btn" id="copy" hidden>Copy results as CSV</button>
+  <p id="summary"></p><table id="results" hidden><thead><tr><th>File</th><th>Heard</th><th>Intent</th><th>Time</th></tr></thead><tbody></tbody></table>
+</section></main>
+<dialog id="gate" aria-labelledby="gateTitle">
+  <form>
+    <h2 id="gateTitle">For grown-ups</h2>
+    <p data-question></p>
+    <input type="text" inputmode="numeric" autocomplete="off" aria-label="Answer" data-answer>
+    <div class="row"><button type="button" class="btn" data-cancel>Cancel</button><button class="btn primary">Continue</button></div>
+  </form>
+</dialog>
+<script type="module" src="src/main.js"></script></body></html>

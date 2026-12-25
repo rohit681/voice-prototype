@@ -1,0 +1,10 @@
+{
+  "name": "Aarav",
+  "level": 3,
+  "unit": "Animals",
+  "nextLesson": "Animal sounds",
+  "stars": 42,
+  "streak": 5,
+  "lessonsThisWeek": 9,
+  "minutesToday": 18
+}

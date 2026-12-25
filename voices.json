@@ -1,0 +1,13 @@
+{
+  "lang": "en-IN",
+  "default": "kokoro_heart",
+  "options": [
+    { "id": "chatterbox_sunny", "label": "Sunny – playful", "engine": "chatterbox", "exaggeration": 0.8, "cfg_weight": 0.35 },
+    { "id": "chatterbox_calm", "label": "Sunny – calm", "engine": "chatterbox", "exaggeration": 0.45, "cfg_weight": 0.5 },
+    { "id": "kokoro_heart", "label": "Heart – warm", "engine": "kokoro", "voice": "af_heart", "speed": 1.0 },
+    { "id": "kokoro_bella", "label": "Bella – bright", "engine": "kokoro", "voice": "af_bella", "speed": 1.05 },
+    { "id": "kokoro_puck", "label": "Puck – fun", "engine": "kokoro", "voice": "am_puck", "speed": 1.05 },
+    { "id": "kokoro_emma", "label": "Emma – British", "engine": "kokoro", "voice": "bf_emma", "speed": 1.0 },
+    { "id": "device", "label": "Phone's own voice", "engine": "device" }
+  ]
+}
