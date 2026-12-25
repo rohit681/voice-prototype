@@ -1,7 +1,7 @@
 // All DOM access for the Talk tab. Other modules describe what to show; only this file knows how.
 
 const MAX_MESSAGES = 200; // keeps a long session from growing the page without limit
-const DETAILS = ['heard', 'intent', 'action', 'stt', 'length', 'load'];
+const DETAILS = ['heard', 'intent', 'action', 'stt', 'length', 'load', 'memory'];
 
 /**
  * @typedef {object} AppState

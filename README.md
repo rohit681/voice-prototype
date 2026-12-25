@@ -96,3 +96,5 @@ Chatterbox voice. Chatterbox output carries Resemble AI's inaudible watermark.
 ## Licences
 Third-party components and their licences: see `licenses/`.
 `lib/sherpa-onnx-wasm-web.js` is the npm 2.0.4 loader with three small changes, noted at the top of the file.
+The engine (`lib/sherpa-onnx-wasm-nodejs.wasm`) starts with 64 MB instead of the npm build's 512 MB and grows as needed;
+after replacing it with a new sherpa-onnx version, run `node tools/wasm-memory.js 64`.

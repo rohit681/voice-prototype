@@ -18,3 +18,8 @@ test('models/manifest.json lists the real size of every model file (used for the
     assert.ok(worker.includes(`'${name}'`), `${name} is loaded by the worker`);
   }
 });
+
+test('the speech engine starts with 64 MB of memory, not the npm build\'s 512 MB (see tools/wasm-memory.js)', async () => {
+  const { initialMemoryMB } = await import('../tools/wasm-memory.js');
+  assert.equal(initialMemoryMB(), 64);
+});

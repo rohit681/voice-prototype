@@ -245,7 +245,10 @@ async function readAll(response, onBytes) {
   return bytes;
 }
 
-let pipeline = null, loading = null, epoch = 0, reportedSpeaking = false;
+let pipeline = null, loading = null, epoch = 0, reportedSpeaking = false, wasmMemory = null;
+
+/** Bytes held by the speech engine (WebAssembly memory only grows, so this is its high-water mark). */
+const memoryBytes = () => wasmMemory?.byteLength ?? 0;
 
 async function load() {
   const started = performance.now();
@@ -253,8 +256,9 @@ async function load() {
   const module = { locateFile: name => LIB_URL + name, print() {}, printErr() {} };
   await Module(module);
   pipeline = SpeechPipeline.create(module, files);
+  wasmMemory = { get byteLength() { return module.HEAPU8.buffer.byteLength; } };
   pipeline.transcribe(new Float32Array(SAMPLE_RATE)); // warm-up, so the first real request isn't slower
-  postMessage({ type: 'ready', ms: performance.now() - started });
+  postMessage({ type: 'ready', ms: performance.now() - started, memoryBytes: memoryBytes() });
 }
 
 function fail(error) {
@@ -268,7 +272,7 @@ const handlers = {
 
   audio({ samples }) {
     if (!pipeline) return;
-    pipeline.feed(samples, sentence => postMessage({ type: 'heard', epoch, ...pipeline.transcribe(sentence) }));
+    pipeline.feed(samples, sentence => postMessage({ type: 'heard', epoch, memoryBytes: memoryBytes(), ...pipeline.transcribe(sentence) }));
     const speaking = pipeline.speaking;
     if (speaking !== reportedSpeaking) {
       reportedSpeaking = speaking;

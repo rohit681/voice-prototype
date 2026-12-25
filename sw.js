@@ -2,7 +2,7 @@
 // are served cache-first. Everything else is network-first with a short timeout, falling back to the
 // cache on a slow or missing connection. Live data (/data/) is never cached.
 
-const CACHE = 'learning-buddy-v2';
+const CACHE = 'learning-buddy-v3';
 const NETWORK_TIMEOUT_MS = 3000;
 const LARGE = /\/(models|lib)\//;
 // Keep in sync with src/ (tests/sw.test.js checks this).

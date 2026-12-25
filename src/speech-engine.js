@@ -70,14 +70,14 @@ export class SpeechEngine extends EventTarget {
       case 'progress':
         return this.#emit('progress', { loaded: data.loaded, total: data.total });
       case 'ready':
-        this.#loadWaiter?.resolve({ ms: data.ms });
+        this.#loadWaiter?.resolve({ ms: data.ms, memoryBytes: data.memoryBytes });
         this.#loadWaiter = null;
         return;
       case 'speech':
         if (data.epoch === this.#epoch) this.#emit('speech', { active: data.active });
         return;
       case 'heard':
-        if (data.epoch === this.#epoch) this.#emit('heard', { text: data.text, ms: data.ms, seconds: data.seconds });
+        if (data.epoch === this.#epoch) this.#emit('heard', { text: data.text, ms: data.ms, seconds: data.seconds, memoryBytes: data.memoryBytes });
         return;
       case 'fileDone':
       case 'fileFailed': {

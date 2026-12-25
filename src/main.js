@@ -66,6 +66,8 @@ function markUnavailableVoices(options) {
   }
 }
 
+const showMemory = bytes => { if (bytes) view.setDetail('memory', `${Math.round(bytes / 1e6)} MB`); };
+
 async function start() {
   const [config, voices] = await Promise.all([loadJson(CONFIG_URL), loadJson(VOICES_URL)]);
   const matcher = new IntentMatcher(config.intents);
@@ -149,6 +151,7 @@ async function start() {
     if (mic.state !== 'live' || conversation.busy) return;
     view.setDetail('stt', `${Math.round(detail.ms)} ms`);
     view.setDetail('length', `${detail.seconds.toFixed(1)} s`);
+    showMemory(detail.memoryBytes);
     if (detail.text) conversation.hear(detail.text);
     else update({ hearing: false });
   });
@@ -169,8 +172,9 @@ async function start() {
   window.addEventListener('pagehide', () => mic.stop());
 
   try {
-    const { ms } = await speech.load();
+    const { ms, memoryBytes } = await speech.load();
     view.setDetail('load', `${(ms / 1000).toFixed(1)} s`);
+    showMemory(memoryBytes);
     tests.enable();
     update({ ready: true });
   } catch {
