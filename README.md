@@ -94,5 +94,5 @@ Chatterbox voice. Chatterbox output carries Resemble AI's inaudible watermark.
   e.g. `play_game__aarav1.wav`, to get a score. Use `none__` for speech that should not match.
 
 ## Licences
-sherpa-onnx: Apache-2.0. Moonshine English model: MIT. Silero VAD: MIT. Reply voices: see Voices above.
+Third-party components and their licences: see `licenses/`.
 `lib/sherpa-onnx-wasm-web.js` is the npm 2.0.4 loader with three small changes, noted at the top of the file.
